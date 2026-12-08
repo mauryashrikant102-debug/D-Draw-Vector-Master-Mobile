@@ -4,9 +4,7 @@ name: Build D-Draw APK
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
-      - master
+    branches: [main, master]
 
 jobs:
   build:
@@ -29,16 +27,15 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
+
+      - name: Install Android packages
+        run: |
+          sdkmanager --update
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Extract project ZIP
         run: |
           unzip -o D-Draw-Vector-Master-Mobile-GitHub-Starter.zip -d extracted
-          ls -la extracted/D-Draw-Vector-Master-Mobile
 
       - name: Build APK
         run: |
