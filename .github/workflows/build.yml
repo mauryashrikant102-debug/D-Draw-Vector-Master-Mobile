@@ -38,18 +38,18 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Check Repository Files
+      - name: Check ZIP
         run: |
           ls -la
-          test -f "D-Draw-Vector-Master-Mobile-Fixed (2).zip"
+          test -f "D-Draw-Vector-Master-Mobile-Complete.zip"
 
-      - name: Extract Project ZIP
+      - name: Extract Project
         run: |
-          unzip -o "D-Draw-Vector-Master-Mobile-Fixed (2).zip" -d extracted
+          unzip -o "D-Draw-Vector-Master-Mobile-Complete.zip" -d extracted
           test -f extracted/D-Draw-Vector-Master-Mobile/settings.gradle
           test -f extracted/D-Draw-Vector-Master-Mobile/app/build.gradle
 
-      - name: Build Android APK
+      - name: Build APK
         working-directory: extracted/D-Draw-Vector-Master-Mobile
         run: gradle --no-daemon assembleDebug
 
