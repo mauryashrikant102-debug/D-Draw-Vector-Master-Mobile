@@ -11,6 +11,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -26,30 +29,37 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept Android Licenses
-        run: yes | sdkmanager --licenses || true
-
-      - name: Install Android SDK Packages
+      - name: Configure Android SDK
         run: |
-          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          echo "$ANDROID_HOME/cmdline-tools/16.0/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          yes | "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager" --licenses
 
-      - name: Extract Fixed Project ZIP
+      - name: Install Android Packages
         run: |
-          unzip -o D-Draw-Vector-Master-Mobile-Fixed.zip -d extracted
-          test -f extracted/D-Draw-Vector-Master-Mobile/settings.gradle
-          test -f extracted/D-Draw-Vector-Master-Mobile/app/build.gradle
+          "$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager" \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
-      - name: Build Android APK
-        working-directory: extracted/D-Draw-Vector-Master-Mobile
-        run: gradle --no-daemon assembleDebug
+      - name: Extract Fixed ZIP
+        run: |
+          ZIP=$(find . -maxdepth 1 -type f -name 'D-Draw-Vector-Master-Mobile-Fixed*.zip' | head -n 1)
+          test -n "$ZIP"
+          mkdir -p extracted
+          unzip -o "$ZIP" -d extracted
+
+          PROJECT_DIR=$(dirname "$(find extracted -name settings.gradle -type f -print -quit)")
+          test -n "$PROJECT_DIR"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+      - name: Build APK
+        run: gradle --no-daemon -p "$PROJECT_DIR" assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: D-Draw-Vector-Master-APK
-          path: extracted/D-Draw-Vector-Master-Mobile/app/build/outputs/apk/debug/*.apk
+          path: extracted/**/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           
