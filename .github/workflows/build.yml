@@ -4,11 +4,16 @@ name: Build D-Draw APK
 on:
   workflow_dispatch:
   push:
-    branches: [main, master]
+    branches:
+      - main
+      - master
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
 
     steps:
       - name: Checkout repository
@@ -25,17 +30,33 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android packages
+      - name: Locate Android SDK Manager
         run: |
-          sdkmanager --update
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager not found"
+            exit 1
+          fi
+          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+
+      - name: Accept Android SDK Licenses
+        shell: bash
+        run: |
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses
+          test -d "$ANDROID_HOME"
+
+      - name: Install Android SDK
+        run: |
+          "$SDKMANAGER" --install \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
       - name: Extract project ZIP
         run: |
           unzip -o D-Draw-Vector-Master-Mobile-GitHub-Starter.zip -d extracted
+          test -f extracted/D-Draw-Vector-Master-Mobile/settings.gradle
+          test -f extracted/D-Draw-Vector-Master-Mobile/app/build.gradle
 
       - name: Build APK
         run: |
