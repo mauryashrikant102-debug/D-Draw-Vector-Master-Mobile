@@ -34,22 +34,23 @@ jobs:
           sdkmanager "platforms;android-35"
           sdkmanager "build-tools;35.0.0"
 
+      
       - name: Find and Extract Project ZIP
         shell: bash
         run: |
           mkdir -p extracted
 
-          ZIP_FILE=$(find . -maxdepth 1 -type f \
-            -iname 'D-Draw-Vectorize-Feature*.zip' | head -n 1)
+          ZIP_FILE=$(find . -maxdepth 1 -type f -iname '*.zip' | head -n 1)
 
           if [ -z "$ZIP_FILE" ]; then
-            echo "ERROR: Vectorize project ZIP not found!"
+            echo "ERROR: No project ZIP found!"
             ls -lah
             exit 1
           fi
 
-          echo "Found: $ZIP_FILE"
+          echo "Found project: $ZIP_FILE"
           unzip -o "$ZIP_FILE" -d extracted
+          
 
       - name: Locate Android Project
         shell: bash
