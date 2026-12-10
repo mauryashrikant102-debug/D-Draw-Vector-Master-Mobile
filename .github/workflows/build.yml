@@ -1,5 +1,5 @@
 
-name: D-Draw Contour Tracing APK Build
+name: D-Draw Detail Tracing APK Build
 
 on:
   push:
@@ -41,11 +41,11 @@ jobs:
           mkdir -p extracted
 
           ZIP_FILE=$(find . -maxdepth 1 -type f \
-            -iname 'D-Draw-Contour-Tracing-Multi-Lasso*.zip' \
+            -iname 'D-Draw-Detail-Tracing-Upgrade*.zip' \
             -print -quit)
 
           if [ -z "$ZIP_FILE" ]; then
-            echo "ERROR: Project ZIP not found!"
+            echo "ERROR: Detail Tracing ZIP not found!"
             ls -lah
             exit 1
           fi
@@ -67,10 +67,14 @@ jobs:
           fi
 
           PROJECT_DIR=$(dirname "$SETTINGS_FILE")
-
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-          echo "Project found: $PROJECT_DIR"
+          echo "Project: $PROJECT_DIR"
+
+          if [ ! -d "$PROJECT_DIR/app" ]; then
+            echo "ERROR: Android app folder not found!"
+            exit 1
+          fi
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -90,16 +94,17 @@ jobs:
             -type f -name '*.apk' -print -quit)
 
           if [ -z "$APK" ]; then
-            echo "ERROR: APK was not generated!"
+            echo "ERROR: APK not generated!"
             exit 1
           fi
 
           echo "APK generated: $APK"
+          ls -lh "$APK"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: D-Draw-Contour-Tracing-Multi-Lasso-APK
+          name: D-Draw-Detail-Tracing-APK
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           
