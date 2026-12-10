@@ -1,5 +1,5 @@
 
-name: D-Draw Android APK Build
+name: D-Draw Contour Tracing APK Build
 
 on:
   push:
@@ -31,8 +31,9 @@ jobs:
 
       - name: Install Android SDK Packages
         run: |
-          sdkmanager "platforms;android-35"
-          sdkmanager "build-tools;35.0.0"
+          sdkmanager --install \
+            "platforms;android-35" \
+            "build-tools;35.0.0"
 
       - name: Find and Extract Project ZIP
         shell: bash
@@ -40,11 +41,11 @@ jobs:
           mkdir -p extracted
 
           ZIP_FILE=$(find . -maxdepth 1 -type f \
-            -iname 'D-Draw-Multi-Lasso-Update*.zip' \
+            -iname 'D-Draw-Contour-Tracing-Multi-Lasso*.zip' \
             -print -quit)
 
           if [ -z "$ZIP_FILE" ]; then
-            echo "ERROR: Multi-Lasso ZIP not found!"
+            echo "ERROR: Project ZIP not found!"
             ls -lah
             exit 1
           fi
@@ -66,6 +67,7 @@ jobs:
           fi
 
           PROJECT_DIR=$(dirname "$SETTINGS_FILE")
+
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
           echo "Project found: $PROJECT_DIR"
@@ -88,7 +90,7 @@ jobs:
             -type f -name '*.apk' -print -quit)
 
           if [ -z "$APK" ]; then
-            echo "ERROR: APK not generated!"
+            echo "ERROR: APK was not generated!"
             exit 1
           fi
 
@@ -97,7 +99,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: D-Draw-Multi-Lasso-APK
+          name: D-Draw-Contour-Tracing-Multi-Lasso-APK
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           
