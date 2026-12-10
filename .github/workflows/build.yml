@@ -33,7 +33,7 @@ jobs:
       - name: Extract Project
         run: |
           mkdir extracted
-          unzip -o D-Draw-Photo-Import-Crash-Fix.zip -d extracted
+          unzip -o D-Draw-Photo-Import-Crash-Fix(1).zip -d extracted
 
       - name: Locate Project
         run: |
