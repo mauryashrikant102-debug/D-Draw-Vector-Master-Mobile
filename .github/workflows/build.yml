@@ -24,39 +24,35 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          cmdline-tools-version: '12266719'
           packages: 'platform-tools'
 
       - name: Install Android SDK Packages
         run: |
-          sdkmanager --install \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
+          sdkmanager "platforms;android-35"
+          sdkmanager "build-tools;35.0.0"
+
+      - name: Extract Project ZIP
+        run: |
+          mkdir -p extracted
+          unzip -o D-Draw-Vector-Master-Mobile-Image-Objects.zip -d extracted
+
+      - name: Find Project Folder
+        run: |
+          PROJECT_DIR=$(find extracted -name settings.gradle -o -name settings.gradle.kts | head -n 1 | xargs dirname)
+          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+          echo "Project found at: $PROJECT_DIR"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Check ZIP
-        run: |
-          ls -la
-          test -f "D-Draw-Vector-Master-Mobile-Complete.zip"
-
-      - name: Extract Project
-        run: |
-          unzip -o "D-Draw-Vector-Master-Mobile-Complete.zip" -d extracted
-          test -f extracted/D-Draw-Vector-Master-Mobile/settings.gradle
-          test -f extracted/D-Draw-Vector-Master-Mobile/app/build.gradle
-
-      - name: Build APK
-        working-directory: extracted/D-Draw-Vector-Master-Mobile
-        run: gradle --no-daemon assembleDebug
+      - name: Build Debug APK
+        run: gradle --no-daemon -p "$PROJECT_DIR" assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: D-Draw-Vector-Master-APK
-          path: extracted/D-Draw-Vector-Master-Mobile/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
           
